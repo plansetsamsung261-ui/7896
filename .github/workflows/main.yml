@@ -1,0 +1,46 @@
+name: Build Antarctic Roblox Game
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download repository
+        uses: actions/checkout@v4
+
+      - name: Install unzip
+        run: sudo apt-get update && sudo apt-get install -y unzip
+
+      - name: Extract game ZIP
+        run: |
+          unzip -q Antarctic_Last_Signal_GitHub_Build.zip -d extracted
+          echo "ZIP extracted successfully"
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install Rojo
+        run: cargo install rojo --version 7.5.1 --locked
+
+      - name: Compile Roblox game
+        run: |
+          mkdir -p build
+          rojo build extracted/Antarctic_Last_Signal/default.project.json -o build/ANTARCTIC_THE_LAST_SIGNAL.rbxl
+
+      - name: Upload compiled game
+        uses: actions/upload-artifact@v4
+        with:
+          name: ANTARCTIC-THE-LAST-SIGNAL
+          path: build/ANTARCTIC_THE_LAST_SIGNAL.rbxl
+          if-no-files-found: error
+          retention-days: 14
